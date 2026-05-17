@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spellbound: English Quest ✨</title>
+    <link rel="icon" href="FAIRY1.png" type="image/jpeg">
+    <link href="https://fonts.googleapis.com/css2?family=Merienda:wght@700;900&family=Philosopher:ital,wght@0,400;0,700;1,700&family=Quicksand:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ================= CSS UTAMA & BACKGROUND ================= */
+        body {
+            margin: 0; padding: 0;
+            min-height: 100vh; display: flex; justify-content: center; align-items: center;
+            font-family: 'Quicksand', sans-serif; color: #2d3436; overflow: hidden; 
+            position: relative;
+            background-color: #111;
+        }
+
+        .bg-blurred-image {
+            position: absolute; top: -15px; left: -15px; right: -15px; bottom: -15px;
+            background: url('bg1.jpg') center/cover no-repeat fixed;
+            filter: blur(5px);
+            z-index: -2;
+        }
+
+        .bg-color-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.2); 
+            z-index: -1;
+        }
+
+       /* ================= EFEK KUPU-KUPU TERBANG ================= */
+        .css-butterfly { position: absolute; width: 40px; height: 40px; animation: flyAround linear infinite; filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.8)); }
+        .wing { position: absolute; top: 0; width: 18px; height: 30px; background: rgba(255, 255, 255, 0.9); border: 2px solid rgba(255, 255, 255, 1); border-radius: 50% 50% 0 50%; box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.8); }
+        .left-wing { left: 0; transform-origin: right center; animation: flapLeft 0.15s ease-in-out infinite alternate; }
+        .right-wing { right: 0; transform-origin: left center; border-radius: 50% 50% 50% 0; animation: flapRight 0.15s ease-in-out infinite alternate; }
+        
+        /* FIX: Semua kupu-kupu (b1 sampai b5) sekarang dikasih posisi dan durasi! */
+        .b1 { bottom: -50px; left: 15%; animation-duration: 15s; transform: scale(1.3); }
+        .b2 { bottom: -50px; left: 45%; animation-duration: 22s; transform: scale(1.1); animation-delay: 3s;}
+        .b3 { bottom: -50px; left: 75%; animation-duration: 18s; transform: scale(1.5); animation-delay: 1s;}
+        .b4 { bottom: -50px; left: 30%; animation-duration: 25s; transform: scale(1.2); animation-delay: 5s; }
+        .b5 { bottom: -50px; left: 85%; animation-duration: 20s; transform: scale(1.4); animation-delay: 8s; }
+
+        @keyframes flapLeft { 0% { transform: rotateY(0deg); } 100% { transform: rotateY(70deg); } }
+        @keyframes flapRight { 0% { transform: rotateY(0deg); } 100% { transform: rotateY(-70deg); } }
+        @keyframes flyAround { 
+            0% { transform: translateY(0) translateX(0) rotate(15deg); opacity: 0; } 
+            10% { opacity: 1; } 
+            25% { transform: translateY(-20vh) translateX(-50px) rotate(-10deg); } 
+            50% { transform: translateY(-50vh) translateX(30px) rotate(15deg); } 
+            75% { transform: translateY(-80vh) translateX(-40px) rotate(-15deg); } 
+            90% { opacity: 1; } 
+            100% { transform: translateY(-110vh) translateX(0) rotate(0deg); opacity: 0; } 
+        }
+
+        /* ================= LAYOUT SPLIT (FIXED DI TENGAH) ================= */
+        .master-layout {
+            display: flex; gap: 20px; 
+            width: 95vw; max-width: 1250px; 
+            height: 85vh; max-height: 750px; 
+            align-items: stretch;
+            justify-content: center; 
+            margin: auto; z-index: 10; position: relative;
+        }
+
+        /* ================= PANEL KIRI (AREA GAME & WELCOME) ================= */
+        .left-panel {
+            flex-grow: 1; border-radius: 35px; border: 4px solid #fff; box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            display: flex; flex-direction: column; overflow: hidden; position: relative; min-width: 0;
+            background: rgba(255, 255, 255, 0.65); 
+            backdrop-filter: blur(12px);
+        }
+
+        /* FIX: TOMBOL MUSIK DI TENGAH, GAK KELUAR FRAME */
+        .music-btn {
+            position: absolute; top: 20px; left: 20px; background: linear-gradient(135deg, #00e5ff, #00b0ff); border: 4px solid #fff;
+            color: white; font-size: 22px; width: 45px; height: 45px; border-radius: 50%; 
+            display: flex; justify-content: center; align-items: center; cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2); z-index: 999; 
+        }
+        .music-btn:hover { transform: scale(1.1); }
+
+        @keyframes colorfulBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        
+        .welcome-mode {
+            background: linear-gradient(45deg, #a1c4fd, #c2e9fb, #ff9a9e, #fecfef);
+            background-size: 300% 300%; animation: colorfulBG 8s ease infinite; 
+        }
+
+        /* ================= SISTEM SCREEN BARU (ANTI TERBANG KE ATAS) ================= */
+        .screen-layer {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            display: none; /* Sembunyikan semua layar by default */
+            flex-direction: column; justify-content: center; align-items: center;
+            width: 100%; height: 100%; z-index: 50;
+        }
+        .screen-layer.active {
+            display: flex; /* Hanya tampilkan yang aktif */
+        }
+
+        /* Khusus area game, konten dimulai dari atas (flex-start) */
+        #gameArea.active {
+            justify-content: flex-start; 
+            padding: 20px 30px; box-sizing: border-box;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px 40px; border-radius: 30px; border: 4px solid #fff;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15); display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 650px; margin: auto;
+        }
+
+        .game-title-gradient {
+            margin: 0; font-family: 'Merienda', cursive; 
+            background: linear-gradient(to right, #9c27b0, #ff4081, #00e5ff); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 45px; font-weight: 900; 
+            filter: drop-shadow(1px 2px 0px rgba(255,255,255,0.8));
+            padding-bottom: 10px; line-height: 1.3; 
+        }
+        
+        .glass-card p { font-size: 18px; color: #4a148c; margin-bottom: 20px; font-weight: 800; line-height: 1.5; font-family: 'Philosopher', sans-serif;}
+
+        /* ================= SISTEM AVATAR ================= */
+        .custom-select-container { position: relative; display: flex; flex-direction: column; align-items: center; margin-bottom: 15px; }
+        .selected-avatar-box { display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: 0.3s; margin-bottom: 15px;}
+        .selected-avatar-box:hover { transform: scale(1.05); }
+        
+        #avatarPlaceholder { width: 110px; height: 110px; border-radius: 50%; border: 4px solid #00e5ff; background: linear-gradient(135deg, #d500f9, #00b0ff); box-shadow: 0 0 15px rgba(0, 229, 255, 0.5); display: flex; justify-content: center; align-items: center; font-size: 50px; margin-bottom: 10px; color:#fff;}
+        .selected-avatar-box img { width: 110px; height: 110px; border-radius: 50%; border: 4px solid #00e5ff; box-shadow: 0 0 15px rgba(0, 229, 255, 0.5); object-fit: cover; background: #fff; margin-bottom: 10px; display: none; }
+        .change-text { background: #d500f9; color: white; padding: 5px 20px; border-radius: 20px; font-size: 14px; margin-top: -20px; z-index: 2; font-weight: bold; border: 2px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.2);}
+
+        input[type="text"] { padding: 12px 20px; font-size: 18px; font-family: 'Quicksand', sans-serif; border: 4px solid #00e5ff; border-radius: 30px; outline: none; width: 300px; text-align: center; color: #6a11cb; font-weight: 800; margin-bottom: 15px; margin-top: 10px; box-shadow: inset 0 3px 8px rgba(0,0,0,0.05);}
+        input[type="text"]::placeholder { color: #a29bfe; font-weight: 700; opacity: 0.8;} 
+        .btn { padding: 12px 35px; background: linear-gradient(135deg, #f6d365, #fda085); color: #c0392b; font-family: 'Quicksand', sans-serif; font-size: 20px; font-weight: 900; border: 3px solid #fff; border-radius: 40px; cursor: pointer; transition: 0.2s; box-shadow: 0 8px 15px rgba(0,0,0,0.15);}
+        .btn:hover { transform: scale(1.1); background: linear-gradient(135deg, #00e5ff, #00b0ff); color: white; }
+
+        /* ================= GAME PLAY AREA ================= */
+        .level-container {
+            display: none; flex-direction: column; flex-grow: 1; height: 100%; width: 100%; 
+            padding: 0; box-sizing: border-box; justify-content: center; align-items: center;
+        }
+
+        .header { 
+            width: 100%; text-align: center; margin-top: 10px; margin-bottom: 15px; flex-shrink: 0; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .header h1 { font-size: 40px; margin: 0; text-align: center; }
+        
+        /* SKEMA WARNA HEADER DESKRIPSI (TETAP SAMA, SUDAH BERWARNA) */
+        .header p { 
+            margin: 5px auto 0 auto; color: #fff; font-size: 16px; font-weight: 800; 
+            background: linear-gradient(135deg, #d500f9, #00b0ff); 
+            padding: 6px 20px; border-radius: 20px; display: block; width: fit-content; text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2); border: 2px solid #fff;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        .room-area {
+            flex-grow: 1; flex-shrink: 1; width: 100%; margin: 0 auto 15px auto; min-height: 0;
+            border-radius: 25px; position: relative; overflow: hidden; border: 5px solid #fff;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.5), 0 5px 15px rgba(0,0,0,0.1); 
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        
+        .room-area::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; 
+            background-image: radial-gradient(rgba(255,255,255,0.2) 2px, transparent 2px), radial-gradient(rgba(255,215,0,0.15) 3px, transparent 3px);
+            background-size: 40px 40px, 70px 70px; pointer-events: none; opacity: 0.8; z-index: 1;
+        }
+
+        .bg-level-1 { background: linear-gradient(135deg, rgba(20, 30, 48, 0.75) 0%, rgba(36, 59, 85, 0.75) 100%), url('bg1.jpg') center/cover no-repeat; }
+        .bg-level-2 { background: linear-gradient(135deg, rgba(44, 62, 80, 0.8) 0%, rgba(52, 152, 219, 0.8) 100%), url('bg1.jpg') center/cover no-repeat; }
+        .bg-level-3 { background: linear-gradient(135deg, rgba(22, 160, 133, 0.8) 0%, rgba(244, 208, 63, 0.8) 100%), url('bg1.jpg') center/cover no-repeat; }
+        .bg-level-4 { background: linear-gradient(135deg, rgba(42, 8, 69, 0.8) 0%, rgba(100, 65, 165, 0.8) 100%), url('bg1.jpg') center/cover no-repeat; }
+        .bg-level-5 { background: linear-gradient(135deg, rgba(246, 211, 101, 0.8) 0%, rgba(253, 160, 133, 0.8) 100%), url('bg1.jpg') center/cover no-repeat; }
+
+        /* FIX: CLUE BOX LEBIH BERWARNA & TERBACA (BIRU TUA DENGAN TEKS PUTIH) */
+        .clue-box { 
+            /* Gradasi ceria & berani: Ungu, Biru, Hot Pink (bukan pastel), dan Kuning Emas */
+            background: linear-gradient(135deg, #d500f9, #00b0ff, #ff007f, #ffd700); 
+            
+            /* Warna teks putih murni dikunci */
+            color: #ffffff !important; 
+            
+            padding: 12px 30px; 
+            border-radius: 25px; 
+            margin-bottom: 0; 
+            text-align: center; 
+            font-size: 22px; /* Dibuat sedikit lebih besar biar jelas */
+            font-weight: 800; 
+            
+            /* Bingkai putih bersih */
+            border: 4px solid #fff !important; 
+            
+            z-index: 10; 
+            width: 90%; max-width: 800px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3); 
+            flex-shrink: 0; 
+            
+            /* Font khusus yang mempercantik tampilan (elegan & magical) */
+            font-family: 'Philosopher', sans-serif;
+            letter-spacing: 1px;
+            
+            /* RAHASIA KETERBACAAN: Bayangan teks hitam tebal biar tulisan timbul! */
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.8) !important; 
+        }
+
+        /* ================= PANEL KANAN (SCOREBOARD) ================= */
+        .right-panel {
+            width: 250px; border-radius: 35px; border: 4px solid #fff; box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            padding: 20px; display: flex; flex-direction: column; align-items: center; flex-shrink: 0;
+            background-color: rgba(255, 255, 255, 0.95); backdrop-filter: blur(15px); position: relative;
+        }
+
+        .dev-badge {
+            position: absolute; top: -15px; right: -10px; background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); color: #fff;
+            padding: 8px 20px; border-radius: 20px; border: 3px solid #fff; transform: rotate(3deg); z-index: 300; text-align: right;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .dev-badge p { margin: 0; line-height: 1.2; }
+        .dev-badge .nama { font-weight: 900; font-size: 15px; color: #4a148c;}
+        .dev-badge .nim { font-size: 13px; font-weight: 700; color: #4a148c;}
+
+        .panel-section-title { font-size: 28px; border-bottom: 3px dashed #e5b2ca; margin-bottom: 20px; margin-top: 50px; padding-bottom: 10px; width: 100%; text-align: center; } 
+        
+        .player-profile-zone { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 25px;}
+        #sbAvatarPlaceholder, #displayAvatar { width: 100px; height: 100px; border-radius: 50%; border: 4px solid #00e5ff; box-shadow: 0 0 15px rgba(0, 229, 255, 0.4); }
+        #sbAvatarPlaceholder { background: linear-gradient(135deg, #d500f9, #00b0ff); display: flex; justify-content: center; align-items: center; font-size: 45px; color: #fff; }
+        #displayAvatar { object-fit: cover; background: #fff; display: none; }
+        #displayPlayerName { font-size: 20px; font-weight: 800; color: #4a148c; text-align: center;} 
+        
+        .stat-box-container { width: 100%; display: flex; flex-direction: column; gap: 15px; }
+        .stat-row-card { background: #fff; border: 3px solid #00e5ff; border-radius: 15px; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 800; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .stat-row-card span { color: #d500f9; }
+        #displayScore { color: #00b894; font-size: 22px; font-weight: 900;}
+
+        /* TOMBOL SKIP AMAN DI BAWAH KANAN */
+        .skip-btn-container {
+            margin-top: auto; width: 100%; padding-top: 15px; display: flex; justify-content: center;
+        }
+        .skip-btn {
+            background: linear-gradient(135deg, #ff7675, #d63031); width: 100%;
+            color: white; font-family: 'Quicksand', sans-serif; font-size: 15px; font-weight: 900; border: 3px solid #fff;
+            border-radius: 15px; padding: 10px 15px; cursor: pointer; box-shadow: 0 5px 10px rgba(0,0,0,0.2); 
+            display: none; transition: 0.2s;
+        }
+        .skip-btn:hover { transform: scale(1.05); background: linear-gradient(135deg, #00e5ff, #00b0ff); }
+
+        /* ================= GAMEPLAY ELEMENTS ================= */
+        .item { position: absolute; font-size: 45px; cursor: pointer; transition: 0.2s; animation: floatItem 3s ease-in-out infinite; text-shadow: 0 5px 15px rgba(0,0,0,0.7); z-index: 50; }
+        .item:hover { transform: scale(1.4) rotate(15deg); z-index: 60; animation: none; }
+        
+        .spell-target { min-height: 50px; width: 85%; background: rgba(255,255,255,0.8); border: 4px dashed #00e5ff; border-radius: 15px; display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 15px; padding: 10px; flex-wrap: wrap; z-index: 10; }
+        .spell-bubbles { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; z-index: 10; margin-bottom: 10px;}
+        .bubble { background: linear-gradient(135deg, #00e5ff, #00b0ff); color: white; padding: 6px 15px; border-radius: 20px; font-size: 16px; font-weight: 800; cursor: pointer; border: 2px solid #fff; transition: 0.2s; animation: floatItem 3s infinite; box-shadow: 0 4px 10px rgba(0,0,0,0.2);}
+        .bubble:hover { transform: scale(1.1); background: #d500f9; }
+        
+        .memory-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; z-index: 10; max-width: 450px; padding: 10px; }
+        .card { width: 75px; height: 90px; background: linear-gradient(135deg, #d500f9, #7c4dff); border-radius: 12px; border: 3px solid #fff; display: flex; justify-content: center; align-items: center; font-size: 30px; color: white; cursor: pointer; transition: 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.3); font-weight: bold; text-align: center; }
+        .card.flipped { background: white; color: #7c4dff; transform: rotateY(180deg); border-color: #00e5ff; }
+        .card.matched { visibility: hidden; opacity: 0; transition: 0.5s; }
+        
+        .falling-word { position: absolute; font-size: 20px; font-weight: 900; color: white; background: rgba(0,0,0,0.7); padding: 6px 15px; border-radius: 12px; border: 2px solid #f6d365; text-shadow: 0 0 10px #f6d365; z-index: 20; white-space: nowrap; box-shadow: 0 5px 10px rgba(0,0,0,0.5);}
+        .typing-input { position: absolute; bottom: 15px; z-index: 100; background: rgba(255,255,255,0.95); border: 4px solid #00e5ff; box-shadow: 0 0 15px rgba(0, 229, 255, 0.4); padding: 10px 20px; font-size: 20px; border-radius: 25px; width: 300px; text-align: center; font-weight: 800; color: #d500f9; outline: none; }
+        
+        .owl-container { display: flex; flex-direction: column; align-items: center; z-index: 10; }
+        .riddle-bubble { background: white; padding: 12px 20px; border-radius: 15px; border: 3px solid #f6d365; font-size: 18px; font-weight: bold; color: #4a148c; max-width: 500px; text-align: center; margin-bottom: 10px; position: relative; box-shadow: 0 5px 10px rgba(0,0,0,0.2);}
+        .riddle-bubble::after { content: ''; position: absolute; top: -12px; left: 50%; margin-left: -8px; border-width: 8px; border-style: solid; border-color: transparent transparent white transparent; }
+        .riddle-status { font-size: 14px; color: #fff; font-weight: bold; margin-bottom: 5px; background: rgba(0,0,0,0.5); padding: 4px 12px; border-radius: 10px; border: 2px solid #f6d365;}
+        .owl-icon { font-size: 70px; animation: floatItem 3s infinite; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.5)); margin-bottom: 5px;}
+
+        /* ================= MODAL KARAKTER ================= */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.8); z-index: 9999; justify-content: center; align-items: center; backdrop-filter: blur(8px); }
+        .modal-overlay.show { display: flex; animation: fadeIn 0.3s; }
+        .modal-content { background: rgba(255, 255, 255, 0.95); padding: 30px; border-radius: 30px; border: 5px solid #d500f9; box-shadow: 0 0 50px rgba(213, 0, 249, 0.8); max-width: 90vw; width: 800px; max-height: 80vh; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; position: relative; }
+        .modal-content::-webkit-scrollbar { width: 10px; }
+        .modal-content::-webkit-scrollbar-thumb { background: #00e5ff; border-radius: 10px; }
+        .modal-title { width: 100%; text-align: center; color: #4a148c; font-family: 'Merienda', cursive; font-size: 30px; margin-top: 0; margin-bottom: 10px; border-bottom: 3px dashed #e5b2ca; padding-bottom: 10px;}
+        .modal-avatar-option { width: 100px; height: 100px; border-radius: 50%; border: 4px solid transparent; cursor: pointer; object-fit: cover; transition: 0.3s; background: #eee; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .modal-avatar-option:hover { transform: scale(1.15); border-color: #00e5ff; box-shadow: 0 0 20px #00e5ff;}
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        @keyframes floatItem { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+        .wrong-click { animation: shake 0.4s ease; background: linear-gradient(135deg, #ff1744, #d50000) !important; color: white !important;}
+        .found-item { pointer-events: none; transform: scale(0); transition: 0.5s; opacity: 0;}
+    </style>
+</head>
+<body>
+
+    <div class="bg-blurred-image"></div>
+    <div class="bg-color-overlay"></div>
+
+    <div class="bg-effects">
+        <div class="cloud cloud1"></div><div class="cloud cloud2"></div><div class="cloud cloud3"></div>
+        <div class="css-butterfly b1"><div class="wing left-wing"></div><div class="wing right-wing"></div></div>
+        <div class="css-butterfly b2"><div class="wing left-wing"></div><div class="wing right-wing"></div></div>
+        <div class="css-butterfly b3"><div class="wing left-wing"></div><div class="wing right-wing"></div></div>
+        <div class="css-butterfly b4"><div class="wing left-wing"></div><div class="wing right-wing"></div></div>
+    </div>
+
+    <audio id="bgMusic" loop preload="auto" src="Great Fairy's Fountain Theme - The Legend Of Zelda 25th Anniversary Soundtrack.mp3"></audio>
+
+    <div class="master-layout">
+        
+        <div class="left-panel stage-wrapper welcome-mode" id="stageWrapper">
+            
+            <button class="music-btn" id="musicBtn" onclick="toggleMusic()" style="background: linear-gradient(135deg, #b2bec3, #dfe6e9);">🔇</button>
+
+            <div id="welcomeScreen" class="screen-layer active">
+                <div class="glass-card">
+                    <h1 class="game-title-gradient">The Pixie's Treasures</h1>
+                    <p>Click the avatar below to choose your hero!</p>
+                    
+                    <div class="custom-select-container">
+                        <div class="selected-avatar-box" onclick="openAvatarModal()">
+                            <div id="avatarPlaceholder">👤</div>
+                            <img id="currentSelectedAvatar" src="" alt="Selected Avatar">
+                            <span class="change-text" id="changeTextBtn">Select Your Avatar</span>
+                        </div>
+                    </div>
+
+                    <input type="text" id="playerNameInput" placeholder="Enter your magical name..." autocomplete="off">
+                    <button class="btn" onclick="showIntro(1)">Begin Adventure ✨</button>
+                </div>
+            </div>
+
+            <div id="introScreen" class="screen-layer">
+                <div class="glass-card">
+                    <h1 id="introTitle" class="game-title-gradient">Chapter 1</h1>
+                    <p id="introDesc">Narasi</p>
+                    <button class="btn" id="introBtn" onclick="startGameplay()">Start Journey 🚀</button>
+                </div>
+            </div>
+
+            <div id="endingScreen" class="screen-layer"></div>
+
+            <div id="gameArea" class="screen-layer">
+                <div class="header">
+                    <h1 id="levelTitle" class="game-title-gradient">Level 1</h1>
+                    <p id="levelDesc">Mission directives.</p>
+                </div>
+
+                <div id="level1Container" class="level-container">
+                    <div class="room-area bg-level-1" id="room"></div>
+                    <div class="clue-box" id="clueText1">Loading...</div>
+                </div>
+
+                <div id="level2Container" class="level-container">
+                    <div class="room-area bg-level-2">
+                        <div class="spell-target" id="spellTarget"></div>
+                        <div class="spell-bubbles" id="spellBubbles"></div>
+                        <div style="display: flex; gap: 15px; z-index: 10;">
+                            <button class="btn" style="background:#ff4757; color:white; padding: 10px 20px; box-shadow:none;" onclick="resetSpell()">❌ Reset</button>
+                            <button class="btn" style="background:#00b894; color:white; padding: 10px 20px; box-shadow:none;" onclick="checkSpell()">✨ Cast</button>
+                        </div>
+                    </div>
+                    <div class="clue-box" id="spellFeedback">Tap the words to form a correct sentence!</div>
+                </div>
+
+                <div id="level3Container" class="level-container">
+                    <div class="room-area bg-level-3">
+                        <div class="memory-board" id="memoryBoard"></div>
+                    </div>
+                    <div class="clue-box" id="memoryFeedback">Match the English Word with the correct Emoji!</div>
+                </div>
+
+                <div id="level4Container" class="level-container">
+                    <div class="room-area bg-level-4" id="fallingArea">
+                        <input type="text" id="typingInput" class="typing-input" placeholder="Type words live here..." autocomplete="off" oninput="checkTypingLive()" onkeydown="preventEnter(event)">
+                    </div>
+                    <div class="clue-box" id="typingFeedback">Type fast before the magic stars hit the ground!</div>
+                </div>
+
+                <div id="level5Container" class="level-container">
+                    <div class="room-area bg-level-5">
+                        <div class="owl-container">
+                            <div class="owl-icon">🦉</div>
+                            <div class="riddle-status" id="riddleStatus">Riddle 1 of 10</div>
+                            <div class="riddle-bubble" id="riddleText">Loading riddle...</div>
+                            <input type="text" id="riddleInput" placeholder="Your answer..." style="width:250px; padding:10px; font-size:18px; border-radius:20px; text-align:center; outline:none; font-weight:800; margin-bottom:10px;">
+                            <button class="btn" style="padding:10px 25px" onclick="checkRiddle()">Submit Answer 🗝️</button>
+                        </div>
+                    </div>
+                    <div class="clue-box" id="riddleFeedback">Solve the Guardian's Riddle to unlock the final treasure!</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-panel side-scoreboard">
+            <div class="dev-badge">
+                <p class="nama">Rafqah Thalita</p>
+                <p class="nim">NIM: 2505181041</p>
+                <p class="kampus">TRPL - Politeknik Negeri Medan</p>
+            </div>
+
+            <div style="width: 100%; display: flex; flex-direction: column; align-items: center; margin-top: 60px;">
+                <div class="panel-section-title game-title-gradient" style="font-size:28px;">Scoreboard</div>
+                
+                <div class="player-profile-zone">
+                    <div id="sbAvatarPlaceholder">👤</div>
+                    <img id="displayAvatar" src="" alt="Hero">
+                    <div id="displayPlayerName">-</div>
+                </div>
+
+                <div class="stat-box-container">
+                    <div class="stat-row-card">
+                        <span>✨ Score</span>
+                        <div id="displayScore">0</div>
+                    </div>
+                    <div class="stat-row-card">
+                        <span>👥 Users</span>
+                        <div id="liveUserCount">22</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="skip-btn-container">
+                <button class="skip-btn" id="skipBtn" onclick="skipLevel()">Skip Level ⏭️</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="avatarModal" class="modal-overlay" onclick="closeAvatarModal(event)">
+        <div class="modal-content">
+            <h2 class="modal-title game-title-gradient">Select Your Hero</h2>
+            <img src="foto1.jpg" class="modal-avatar-option" onclick="selectAvatar('foto1.jpg')">
+            <img src="foto2.jpg" class="modal-avatar-option" onclick="selectAvatar('foto2.jpg')">
+            <img src="foto3.jpg" class="modal-avatar-option" onclick="selectAvatar('foto3.jpg')">
+            <img src="foto4.jpg" class="modal-avatar-option" onclick="selectAvatar('foto4.jpg')">
+            <img src="foto5.jpg" class="modal-avatar-option" onclick="selectAvatar('foto5.jpg')">
+            <img src="foto6.jpg" class="modal-avatar-option" onclick="selectAvatar('foto6.jpg')">
+            <img src="foto7.jpg" class="modal-avatar-option" onclick="selectAvatar('foto7.jpg')">
+            <img src="foto8.jpg" class="modal-avatar-option" onclick="selectAvatar('foto8.jpg')">
+            <img src="foto9.jpg" class="modal-avatar-option" onclick="selectAvatar('foto9.jpg')">
+            <img src="foto10.jpg" class="modal-avatar-option" onclick="selectAvatar('foto10.jpg')">
+            <img src="foto11.jpg" class="modal-avatar-option" onclick="selectAvatar('foto11.jpg')">
+            <img src="foto12.jpg" class="modal-avatar-option" onclick="selectAvatar('foto12.jpg')">
+            <img src="foto13.jpg" class="modal-avatar-option" onclick="selectAvatar('foto13.jpg')">
+            <img src="foto14.jpg" class="modal-avatar-option" onclick="selectAvatar('foto14.jpg')">
+            <img src="foto15.jpg" class="modal-avatar-option" onclick="selectAvatar('foto15.jpg')">
+            <img src="foto16.jpg" class="modal-avatar-option" onclick="selectAvatar('foto16.jpg')">
+            <img src="foto17.jpg" class="modal-avatar-option" onclick="selectAvatar('foto17.jpg')">
+            <img src="foto18.jpg" class="modal-avatar-option" onclick="selectAvatar('foto18.jpg')">
+            <img src="foto19.jpg" class="modal-avatar-option" onclick="selectAvatar('foto19.jpg')">
+            <img src="foto20.jpg" class="modal-avatar-option" onclick="selectAvatar('foto20.jpg')">
+            <img src="foto21.jpg" class="modal-avatar-option" onclick="selectAvatar('foto21.jpg')">
+            <img src="foto22.jpg" class="modal-avatar-option" onclick="selectAvatar('foto22.jpg')">
+            <img src="foto23.jpg" class="modal-avatar-option" onclick="selectAvatar('foto23.jpg')">
+            <img src="foto24.jpg" class="modal-avatar-option" onclick="selectAvatar('foto24.jpg')">
+
+            <p style="width:100%; text-align:center; color:#999; margin-top:10px;">Click anywhere outside to close</p>
+        </div>
+    </div>
+
+    <script>
+        const bgMusic = document.getElementById('bgMusic');
+        let isPlaying = false;
+
+        const sfxCorrect = new Audio('mixkit-fairy-magic-sparkle-871.wav');
+        const sfxWrong = new Audio('mixkit-wrong-answer-fail-notification-946.wav');
+        const sfxWin = new Audio('mixkit-children-happy-countdown-923.wav');
+        const sfxFrog = new Audio('Frog (Croaking) - Sound Effect  ProSounds.mp3'); 
+        const sfxMid = new Audio('The Legend of Zelda - Secret Sound.mp3'); 
+
+        function playSFX(sfxType) {
+            try {
+                if(sfxType === 'correct') { sfxCorrect.currentTime = 0; sfxCorrect.play(); }
+                if(sfxType === 'wrong') { sfxWrong.currentTime = 0; sfxWrong.play(); }
+                if(sfxType === 'win') { sfxWin.currentTime = 0; sfxWin.play(); setTimeout(() => { sfxWin.pause(); sfxWin.currentTime = 0; }, 2500); }
+                if(sfxType === 'mid') { sfxMid.currentTime = 0; sfxMid.play(); setTimeout(() => { sfxMid.pause(); sfxMid.currentTime = 0; }, 2500); }
+                if(sfxType === 'frog') { sfxFrog.currentTime = 0; sfxFrog.play(); setTimeout(() => { sfxFrog.pause(); sfxFrog.currentTime = 0; }, 2000); }
+            } catch(e) {}
+        }
+
+        function changeBGM(level) {
+            if (level === 1) bgMusic.src = "Lost Woods - The Legend of Zelda_ Ocarina of Time OST.mp3";
+            else if (level === 2) bgMusic.src = "Kevin MacLeod_ Run Amok.mp3";
+            else if (level === 3) bgMusic.src = "Shop - The Legend of Zelda_ Ocarina of Time.mp3";
+            else if (level === 4) bgMusic.src = "[MapleStory] Floral Life [Piano Arrangement].mp3";
+            else if (level === 5) bgMusic.src = "Super Mario Galaxy 2 Soundtrack - Title.mp3";
+
+            if (isPlaying) { bgMusic.play().catch(e => { console.log("Autoplay diblokir browser"); }); }
+        }
+
+        function toggleMusic() {
+            const mBtn = document.getElementById('musicBtn');
+            if (isPlaying) { 
+                bgMusic.pause(); 
+                mBtn.innerText = "🔇"; 
+                mBtn.style.background = "linear-gradient(135deg, #b2bec3, #dfe6e9)"; 
+                mBtn.classList.remove('music-playing');
+            } else { 
+                bgMusic.play(); 
+                mBtn.innerText = "🎵"; 
+                mBtn.style.background = "linear-gradient(135deg, #00e5ff, #00b0ff)"; 
+                mBtn.classList.add('music-playing');
+            }
+            isPlaying = !isPlaying;
+        }
+
+        let playerName = "", playerScore = 0, currentStage = 0;
+        let playerAvatar = ""; 
+
+        function openAvatarModal() { document.getElementById('avatarModal').classList.add('show'); }
+        function closeAvatarModal(event) { if(event.target.id === 'avatarModal') document.getElementById('avatarModal').classList.remove('show'); }
+
+        function selectAvatar(imgSrc) {
+            playerAvatar = imgSrc;
+            document.getElementById('currentSelectedAvatar').src = imgSrc;
+            document.getElementById('currentSelectedAvatar').style.display = 'block';
+            document.getElementById('avatarPlaceholder').style.display = 'none';
+            document.getElementById('changeTextBtn').innerText = '🔄 Change Avatar';
+            
+            document.getElementById('displayAvatar').src = imgSrc;
+            document.getElementById('displayAvatar').style.display = 'block';
+            document.getElementById('sbAvatarPlaceholder').style.display = 'none';
+
+            document.getElementById('avatarModal').classList.remove('show');
+        }
+
+        const itemsData = [
+            { id: 1, emoji: "🍄", clue: "A fleshy fungus with a dome-shaped cap where small fairies live." },
+            { id: 2, emoji: "🪄", clue: "A thin stick used by magicians and fairies to cast spells." },
+            { id: 3, emoji: "🦄", clue: "A mythical white horse with a single horn on its forehead." },
+            { id: 4, emoji: "👑", clue: "A golden headpiece worn by the Fairy Queen." },
+            { id: 5, emoji: "📖", clue: "An old, dusty book filled with magical words and charms." },
+            { id: 6, emoji: "🦋", clue: "A flying insect with beautiful, colorful wings." },
+            { id: 7, emoji: "🔮", clue: "A glowing glass globe used by witches to see into the future." },
+            { id: 8, emoji: "💍", clue: "A circular band of gold worn on the finger for magical protection." },
+            { id: 9, emoji: "💎", clue: "A precious, sparkling blue stone found in the enchanted cave." },
+            { id: 10, emoji: "🍎", clue: "A shiny red fruit that puts you to sleep if it is poisoned." },
+            { id: 11, emoji: "🌸", clue: "A delicate pink blossom that smells sweet in the spring." },
+            { id: 12, emoji: "🌟", clue: "A bright, glowing shape shining high in the night sky." },
+            { id: 13, emoji: "🌙", clue: "The silver, curved shape of the moon at night." },
+            { id: 14, emoji: "🧪", clue: "A bubbling green liquid kept in a small glass flask." },
+            { id: 15, emoji: "🍃", clue: "A green leaf floating gently in the autumn wind." },
+            { id: 16, emoji: "🦉", clue: "A wise bird of prey that hoots in the dark forest." },
+            { id: 17, emoji: "🐸", clue: "A green amphibian that jumps near the enchanted pond." },
+            { id: 18, emoji: "🧝‍♀️", clue: "A magical creature from the forest with pointy ears." },
+            { id: 19, emoji: "🧜‍♀️", clue: "A mythical sea creature with a woman's head and a fish's tail." },
+            { id: 20, emoji: "🧚", clue: "A tiny magical creature with delicate wings that grants wishes." },
+            { id: 21, emoji: "🗝️", clue: "An old metal tool used to unlock the secret garden." },
+            { id: 22, emoji: "⏳", clue: "A glass device with falling sand used to control time." },
+            { id: 23, emoji: "🕯️", clue: "A stick of wax with a glowing flame to light the dark castle." },
+            { id: 24, emoji: "🏹", clue: "A weapon used by forest elves for hunting and shooting." },
+            { id: 25, emoji: "🦢", clue: "A large, graceful white bird swimming in the crystal lake." },
+            { id: 26, emoji: "🕊️", clue: "A gentle white bird representing peace and magic." },
+            { id: 27, emoji: "🐉", clue: "A giant, fire-breathing mythical beast covered in scales." },
+            { id: 28, emoji: "🕸️", clue: "A sticky net spun by a giant spider in the dark woods." },
+            { id: 29, emoji: "🦇", clue: "A flying mammal that sleeps upside down in vampire caves." },
+            { id: 30, emoji: "🌹", clue: "A beautiful red flower with sharp thorns on its stem." },
+            { id: 31, emoji: "🌿", clue: "A green plant used by healers for making magical medicines." },
+            { id: 32, emoji: "🐚", clue: "The hard, empty shell of a magical sea creature." },
+            { id: 33, emoji: "🌈", clue: "A colorful arch in the sky that appears after a magical rain." },
+            { id: 34, emoji: "⚡", clue: "A sudden flash of bright light in the sky during a storm." },
+            { id: 35, emoji: "❄️", clue: "A tiny, unique crystal of ice created by the winter fairies." },
+            { id: 36, emoji: "🔥", clue: "A bright, hot flame used to brew potions in a cauldron." },
+            { id: 37, emoji: "💧", clue: "A single tear of magical healing water." },
+            { id: 38, emoji: "🌬️", clue: "The invisible moving air that carries pixie dust." },
+            { id: 39, emoji: "☀️", clue: "The bright, glowing star that gives light to the enchanted forest." },
+            { id: 40, emoji: "🍯", clue: "A sweet, sticky yellow liquid made by enchanted bees." },
+            { id: 41, emoji: "🍇", clue: "A bunch of purple fruits eaten by the fairy king." },
+            { id: 42, emoji: "🥕", clue: "A long orange vegetable loved by the magician's rabbit." },
+            { id: 43, emoji: "🍰", clue: "A sweet dessert served at the fairy princess's tea party." },
+            { id: 44, emoji: "🍵", clue: "A small cup used for drinking magical herbal tea." },
+            { id: 45, emoji: "🎻", clue: "A wooden string instrument that plays enchanting music." },
+            { id: 46, emoji: "🎨", clue: "A board with magical paints used to color the sunset." },
+            { id: 47, emoji: "🧸", clue: "A soft toy bear that comes alive at midnight." },
+            { id: 48, emoji: "🗡️", clue: "A sharp metal weapon used by the brave knight." },
+            { id: 49, emoji: "🛡️", clue: "A piece of armor used to protect the hero from dragon fire." },
+            { id: 50, emoji: "🏰", clue: "A large stone building where the royal family and wizards live." }
+        ];
+        let l1Queue = [], currentL1 = 0;
+
+        const grammarData = [
+            { sentence: "The fairy has beautiful wings" }, { sentence: "He found a magic wand" },
+            { sentence: "She drank a magic potion" }, { sentence: "A dragon lives in the cave" },
+            { sentence: "The pixie dust glows brightly" }, { sentence: "The brave knight fought the monster" },
+            { sentence: "A mermaid swims in the deep ocean" }, { sentence: "The wizard cast a powerful spell" },
+            { sentence: "We discovered a hidden treasure chest" }, { sentence: "The magical forest is full of secrets" }
+        ];
+        let currentL2 = 0, currentGrammarWords = [], answerGrammarWords = [];
+
+        const cardPairs = [
+            { name: "Sword", emoji: "🗡️" }, { name: "Crown", emoji: "👑" }, { name: "Dragon", emoji: "🐉" }, { name: "Potion", emoji: "🧪" },
+            { name: "Fairy", emoji: "🧚‍♀️" }, { name: "Wand", emoji: "🪄" }, { name: "Book", emoji: "📖" }, { name: "Crystal", emoji: "💎" }
+        ];
+        let memoryCards = [], flippedCards = [], matchedPairs = 0;
+
+        const typingWords = [
+            "enchanted", "treasure", "magic", "pixie", "spell", "potion", "dragon", "crystal", "wizard", "forest", 
+            "castle", "knight", "mermaid", "unicorn", "phoenix", "wand", "crown", "fairy", "goblin", "elf",
+            "witch", "sword", "shield", "amulet", "gemstone", "cauldron", "myth", "legend", "beast", "griffin",
+            "pegasus", "troll", "giant", "ogre", "nymph", "sorcerer", "alchemy", "charm", "hex", "curse",
+            "illusion", "spirit", "ghost", "phantom", "oracle", "prophecy", "realm", "portal", "rune", "talisman"
+        ];
+        
+        let l4WordsPool = [], activeWords = [], l4SpawnTimer = null, l4MoveTimer = null, wordsSpawned = 0, baseSpeed = 1.0;
+        const MAX_L4_WORDS = 20;
+
+        const riddleData = [
+            { q: "I have wings but I am not a bird. I am tiny and I grant wishes. What am I?", a: ["fairy", "pixie"] },
+            { q: "I have pages but I am not a folder. I have words of magic. What am I?", a: ["book", "spellbook"] },
+            { q: "I am a giant reptile that breathes fire. Knights want to fight me. What am I?", a: ["dragon"] },
+            { q: "I am worn on the head of a king or queen. I am shiny and made of gold. What am I?", a: ["crown"] },
+            { q: "I am a thin stick, but I can cast spells and make magic happen. What am I?", a: ["wand", "magic wand"] },
+            { q: "I have a horn on my head and look like a beautiful white horse. What am I?", a: ["unicorn"] },
+            { q: "I am half human and half fish. I live deep in the sea. What am I?", a: ["mermaid"] },
+            { q: "I am a shiny stone found in deep caves. People use me for magic. What am I?", a: ["crystal", "diamond", "gem"] },
+            { q: "I am a very large place where kings, queens, and wizards live. What am I?", a: ["castle", "palace"] },
+            { q: "I am a man who uses magic and usually wears a pointy hat. Who am I?", a: ["wizard", "magician"] }
+        ];
+        let currentL5 = 0;
+
+        function updateScore(points) {
+            playerScore += points; if (playerScore < 0) playerScore = 0; 
+            document.getElementById('displayScore').innerText = playerScore;
+        }
+
+        function hideAll() {
+            document.querySelectorAll('.screen-layer').forEach(el => {
+                el.classList.remove('active');
+            });
+            ['level1Container', 'level2Container', 'level3Container', 'level4Container', 'level5Container'].forEach(id => {
+                document.getElementById(id).style.display = 'none';
+            });
+            document.getElementById('skipBtn').style.display = 'none';
+        }
+
+        function skipLevel() {
+            clearInterval(l4SpawnTimer); clearInterval(l4MoveTimer);
+            document.querySelectorAll('.falling-word').forEach(el => el.remove());
+            activeWords = []; updateScore(0); playSFX('wrong'); 
+            if (currentStage < 5) showIntro(currentStage + 1); else gameTamat();
+        }
+
+        function showIntro(stage) {
+            try { sfxCorrect.pause(); sfxCorrect.currentTime = 0; sfxWrong.pause(); sfxWrong.currentTime = 0; sfxWin.pause(); sfxWin.currentTime = 0; sfxFrog.pause(); sfxFrog.currentTime = 0; sfxMid.pause(); sfxMid.currentTime = 0; } catch(e) {}
+
+            if(stage === 1) {
+                const inputVal = document.getElementById('playerNameInput').value.trim();
+                if (inputVal === "" || playerAvatar === "") { alert("Please choose an avatar and enter your name! ✨"); return; }
+                playerName = inputVal; 
+                document.getElementById('displayPlayerName').innerText = playerName;
+                
+                isPlaying = true; toggleMusic(); toggleMusic();
+                changeBGM(1);
+            }
+            
+            hideAll(); currentStage = stage;
+            
+            const wrapper = document.getElementById('stageWrapper');
+            wrapper.classList.add('welcome-mode');
+
+            document.getElementById('introScreen').classList.add('active');
+            
+            if(stage === 1) {
+                document.getElementById('introTitle').innerText = "Chapter 1: Grotto Hidden Hunt";
+                document.getElementById('introDesc').innerHTML = "Welcome! Fairies have scattered <span style='color:#d500f9;'>10 magical items</span>.<br>Read the English clues carefully to find the correct objects.";
+                document.getElementById('levelTitle').innerText = "Level 1: Grotto Hidden Hunt";
+                document.getElementById('levelDesc').innerText = "Find items matching the dynamic linguistic logs.";
+            } else if(stage === 2) {
+                changeBGM(2); document.getElementById('introTitle').innerText = "Chapter 2: Structural Syntactics";
+                document.getElementById('introDesc').innerHTML = "Splendid! Now, you must secure the treasures.<br>Arrange the scattered words to form <span style='color:#d500f9;'>10 correct English sentences</span>.";
+                document.getElementById('levelTitle').innerText = "Level 2: Structural Syntactics";
+                document.getElementById('levelDesc').innerText = "Tap runes in precise syntax order to channel energy.";
+            } else if(stage === 3) {
+                changeBGM(3); document.getElementById('introTitle').innerText = "Chapter 3: Grid Attunement";
+                document.getElementById('introDesc').innerHTML = "The forest sprites are testing your memory grid!<br>Match the <span style='color:#d500f9;'>English Word</span> with its corresponding Emoji picture.";
+                document.getElementById('levelTitle').innerText = "Level 3: Grid Attunement";
+                document.getElementById('levelDesc').innerText = "Coordinate lexical concepts with conceptual visuals.";
+            } else if(stage === 4) {
+                changeBGM(4); document.getElementById('introTitle').innerText = "Chapter 4: Kinetic Matrix Typing";
+                document.getElementById('introDesc').innerHTML = "Oh no! A meteor storm of magic is falling! ☄️<br>Quickly type the <span style='color:#d500f9;'>20 falling English words</span> before they hit the ground!";
+                document.getElementById('levelTitle').innerText = "Level 4: Kinetic Matrix Typing";
+                document.getElementById('levelDesc').innerText = "Intercept down-surging verbal matrix elements.";
+            } else if(stage === 5) {
+                changeBGM(5); document.getElementById('introTitle').innerText = "Chapter 5: Socratic Riddle Chamber";
+                document.getElementById('introDesc').innerHTML = "You have reached the final gate! 🦉<br>Solve <span style='color:#d500f9;'>10 Riddles</span> given by the Guardian Owl to unlock the final treasure.";
+                document.getElementById('levelTitle').innerText = "Level 5: Socratic Riddle Chamber";
+                document.getElementById('levelDesc').innerText = "Decipher the symbolic questions presented by the Guardian Owl.";
+            }
+        }
+
+        function startGameplay() {
+            try { sfxWin.pause(); sfxWin.currentTime = 0; } catch(e){}
+            hideAll(); 
+            document.getElementById('stageWrapper').classList.remove('welcome-mode');
+            document.getElementById('gameArea').classList.add('active');
+            document.getElementById('skipBtn').style.display = 'block';
+            
+            if(currentStage === 1) startLevel1();
+            if(currentStage === 2) startLevel2();
+            if(currentStage === 3) startLevel3();
+            if(currentStage === 4) startLevel4();
+            if(currentStage === 5) startLevel5();
+        }
+
+        function startLevel1() {
+            document.getElementById('level1Container').style.display = 'flex';
+            currentL1 = 0; 
+            
+            l1Queue = [...itemsData].sort(() => Math.random() - 0.5).slice(0, 10); 
+            const room = document.getElementById('room'); room.innerHTML = ""; 
+            
+            itemsData.forEach(item => {
+                const el = document.createElement('div'); el.className = 'item'; el.innerText = item.emoji;
+                el.style.left = Math.floor(Math.random() * 88) + 2 + '%'; el.style.top = Math.floor(Math.random() * 75) + 5 + '%'; 
+                el.onclick = () => {
+                    if (item.id === l1Queue[currentL1].id) {
+                        el.classList.add('found-item'); updateScore(100); currentL1++; playSFX('correct');
+                        
+                        const clueBox = document.getElementById('clueText1');
+                        clueBox.style.borderColor = "#00b894"; clueBox.style.color = "#00b894"; clueBox.innerText = "✨ MAGIC! (+100)";
+                        setTimeout(() => { loadL1Clue(); }, 1000);
+                    } else {
+                        updateScore(-20); playSFX('wrong');
+                        const clueBox = document.getElementById('clueText1');
+                        clueBox.classList.add('wrong-click'); clueBox.innerText = "❌ Wrong! (-20)";
+                        setTimeout(() => { clueBox.classList.remove('wrong-click'); loadL1Clue(); }, 800);
+                    }
+                };
+                room.appendChild(el);
+            });
+            loadL1Clue();
+        }
+        function loadL1Clue() {
+            if (currentL1 < l1Queue.length) {
+                let left = l1Queue.length - currentL1;
+                const fb = document.getElementById('clueText1');
+                fb.style.borderColor = "#fff"; fb.style.color = "#ffffff"; 
+                fb.innerHTML = `Items remaining: ${left} | 🧚‍♀️ The fairies hid: "${l1Queue[currentL1].clue}"`; 
+            } else showIntro(2);
+        }
+
+        function startLevel2() {
+            document.getElementById('level2Container').style.display = 'flex';
+            currentL2 = 0; loadL2Grammar();
+        }
+        function loadL2Grammar() {
+            if (currentL2 < grammarData.length) {
+                answerGrammarWords = []; document.getElementById('spellTarget').innerHTML = "";
+                const fb = document.getElementById('spellFeedback');
+                fb.style.borderColor = "#ff7eb3"; fb.style.color = "#e84393";
+                fb.innerHTML = `Spell ${currentL2+1} of 10 | Form a sentence!`; 
+                currentGrammarWords = grammarData[currentL2].sentence.split(" ").sort(() => Math.random() - 0.5);
+                renderL2Bubbles();
+            } else showIntro(3);
+        }
+        function renderL2Bubbles() {
+            const bArea = document.getElementById('spellBubbles'); bArea.innerHTML = "";
+            currentGrammarWords.forEach((w, i) => {
+                const btn = document.createElement('div'); btn.className = 'bubble'; btn.innerText = w;
+                btn.onclick = () => {
+                    answerGrammarWords.push(w); currentGrammarWords.splice(i, 1); renderL2Bubbles();
+                    const target = document.getElementById('spellTarget');
+                    const wDiv = document.createElement('div'); wDiv.className = 'bubble'; wDiv.style.animation = "none"; wDiv.style.background = "#d500f9"; wDiv.innerText = w;
+                    target.appendChild(wDiv);
+                };
+                bArea.appendChild(btn);
+            });
+        }
+        function resetSpell() { loadL2Grammar(); }
+        function checkSpell() {
+            const feedback = document.getElementById('spellFeedback');
+            if(currentGrammarWords.length > 0) { feedback.innerText = "Use ALL words!"; feedback.classList.add('wrong-click'); playSFX('wrong'); setTimeout(()=>feedback.classList.remove('wrong-click'), 1000); return; }
+            
+            if (answerGrammarWords.join(" ") === grammarData[currentL2].sentence) {
+                feedback.innerText = "✨ PERFECT! (+100)"; feedback.style.borderColor = "#00b894"; feedback.style.color = "#00b894"; updateScore(100); currentL2++; playSFX('correct'); setTimeout(loadL2Grammar, 1200);
+            } else {
+                feedback.innerText = "❌ Wrong Grammar! (-20)"; feedback.classList.add('wrong-click'); updateScore(-20); playSFX('wrong'); setTimeout(()=>{feedback.classList.remove('wrong-click'); resetSpell();}, 1200);
+            }
+        }
+
+        function startLevel3() {
+            document.getElementById('level3Container').style.display = 'flex';
+            matchedPairs = 0; flippedCards = []; memoryCards = [];
+            
+            cardPairs.forEach(p => { memoryCards.push({type:'word', val:p.name, pair:p.name}, {type:'emoji', val:p.emoji, pair:p.name}); });
+            memoryCards.sort(() => Math.random() - 0.5);
+            
+            const board = document.getElementById('memoryBoard'); board.innerHTML = "";
+            memoryCards.forEach((c, i) => {
+                const card = document.createElement('div'); card.className = 'card'; card.innerText = "❔";
+                card.onclick = () => flipCard(card, c);
+                board.appendChild(card);
+            });
+            const fb = document.getElementById('memoryFeedback');
+            fb.style.borderColor = "#ff7eb3"; fb.style.color = "#e84393";
+        }
+        function flipCard(cardEl, cardData) {
+            if(flippedCards.length < 2 && !cardEl.classList.contains('flipped') && !cardEl.classList.contains('matched')) {
+                cardEl.classList.add('flipped'); cardEl.innerText = cardData.val;
+                flippedCards.push({el: cardEl, data: cardData});
+                if(flippedCards.length === 2) setTimeout(checkCardMatchEngine, 800);
+            }
+        }
+        function checkCardMatchEngine() {
+            const fb = document.getElementById('memoryFeedback');
+            if(flippedCards[0].data.pair === flippedCards[1].data.pair) {
+                flippedCards[0].el.classList.add('matched'); flippedCards[1].el.classList.add('matched');
+                updateScore(150); matchedPairs++; fb.style.borderColor = "#00b894"; fb.style.color = "#00b894"; fb.innerText = "✨ Matched! (+150)"; playSFX('correct');
+                if(matchedPairs === cardPairs.length) setTimeout(() => showIntro(4), 1000);
+            } else {
+                flippedCards[0].el.classList.remove('flipped'); flippedCards[0].el.innerText = "❔";
+                flippedCards[1].el.classList.remove('flipped'); flippedCards[1].el.innerText = "❔";
+                updateScore(-20); fb.classList.add('wrong-click'); fb.innerText = "❌ Not a match! (-20)"; playSFX('wrong');
+            }
+            flippedCards = []; 
+            setTimeout(()=>{
+                fb.classList.remove('wrong-click'); 
+                fb.style.borderColor = "#ff7eb3"; fb.style.color = "#e84393"; 
+                fb.innerText = "Match the English Word with the correct Emoji!";
+            }, 1000);
+        }
+
+        function startLevel4() {
+            document.getElementById('level4Container').style.display = 'flex';
+            document.getElementById('typingInput').value = ""; 
+            document.getElementById('typingInput').focus();
+            
+            document.querySelectorAll('.falling-word').forEach(el => el.remove());
+            
+            const fb = document.getElementById('typingFeedback');
+            fb.style.borderColor = "#ff7eb3"; fb.style.color = "#e84393";
+            
+            l4WordsPool = [...typingWords].sort(() => Math.random() - 0.5).slice(0, MAX_L4_WORDS);
+            activeWords = []; wordsSpawned = 0; baseSpeed = 1.0; 
+
+            l4MoveTimer = setInterval(moveWordsDown, 40);
+            spawnWordL4(); l4SpawnTimer = setInterval(spawnWordL4, 2500); 
+        }
+
+        function spawnWordL4() {
+            if(wordsSpawned >= MAX_L4_WORDS) { clearInterval(l4SpawnTimer); return; }
+            
+            const area = document.getElementById('fallingArea');
+            const wordEl = document.createElement('div');
+            wordEl.className = 'falling-word'; wordEl.innerText = l4WordsPool[wordsSpawned];
+            wordEl.style.left = Math.floor(Math.random() * 65) + 10 + '%'; wordEl.style.top = '0px';
+            area.appendChild(wordEl); 
+            
+            activeWords.push({ el: wordEl, text: l4WordsPool[wordsSpawned].toLowerCase(), top: 0, speedOffset: Math.random() * 0.5 });
+            wordsSpawned++; baseSpeed += 0.05; 
+        }
+
+        function moveWordsDown() {
+            const area = document.getElementById('fallingArea');
+            const bottomLimit = area.clientHeight - 80;
+            
+            for(let i = activeWords.length - 1; i >= 0; i--) {
+                let w = activeWords[i];
+                w.top += (baseSpeed + w.speedOffset); 
+                w.el.style.top = w.top + 'px';
+                
+                if(w.top > bottomLimit) {
+                    w.el.remove(); activeWords.splice(i, 1); updateScore(-50); playSFX('wrong');
+                    
+                    const fb = document.getElementById('typingFeedback'); 
+                    fb.classList.add('wrong-click'); fb.innerText = "💥 Too slow! (-50)";
+                    setTimeout(() => { 
+                        fb.classList.remove('wrong-click');
+                        fb.style.borderColor = "#ff7eb3"; fb.style.color = "#e84393"; 
+                        fb.innerText = "Type fast before the magic stars hit the ground!"; 
+                    }, 1000);
+                    
+                    checkL4End(); 
+                }
+            }
+        }
+
+        function preventEnter(e) { if(e.key === 'Enter') { e.preventDefault(); } }
+
+        function checkTypingLive() {
+            const inputField = document.getElementById('typingInput');
+            const inputVal = inputField.value.trim().toLowerCase();
+            if(inputVal === "") return;
+
+            let matchIndex = activeWords.findIndex(w => w.text === inputVal);
+            if(matchIndex !== -1) {
+                let w = activeWords[matchIndex]; w.el.remove(); activeWords.splice(matchIndex, 1);
+                updateScore(200); playSFX('correct'); inputField.value = ""; 
+                
+                const fb = document.getElementById('typingFeedback'); 
+                fb.style.borderColor = "#00b894"; fb.style.color = "#00b894"; fb.innerText = "✨ Fast Typing! (+200)";
+                setTimeout(() => { 
+                    fb.style.borderColor = "#ff7eb3"; fb.style.color = "#e84393"; 
+                    fb.innerText = "Type fast before the magic stars hit the ground!";
+                }, 1000);
+                
+                checkL4End();
+            }
+        }
+
+        function checkL4End() {
+            if(wordsSpawned >= MAX_L4_WORDS && activeWords.length === 0) {
+                clearInterval(l4MoveTimer); setTimeout(() => { showIntro(5); }, 1000); 
+            }
+        }
+
+        function startLevel5() {
+            document.getElementById('level5Container').style.display = 'flex';
+            const fb = document.getElementById('riddleFeedback');
+            fb.style.borderColor = "#ff7eb3"; fb.style.color = "#e84393";
+            currentL5 = 0; loadRiddle();
+        }
+        function loadRiddle() {
+            if (currentL5 < riddleData.length) {
+                document.getElementById('riddleStatus').innerText = `Riddle ${currentL5 + 1} of 10`;
+                document.getElementById('riddleText').innerText = riddleData[currentL5].q;
+                document.getElementById('riddleInput').value = ""; document.getElementById('riddleInput').focus();
+            } else {
+                gameTamat();
+            }
+        }
+        function checkRiddle() {
+            const ans = document.getElementById('riddleInput').value.trim().toLowerCase();
+            const fb = document.getElementById('riddleFeedback');
+            const correctAnswers = riddleData[currentL5].a;
+
+            if(correctAnswers.includes(ans)) {
+                updateScore(300); fb.style.borderColor = "#00b894"; fb.style.color = "#00b894"; fb.innerText = "✨ Correct Answer! (+300)"; playSFX('correct');
+                currentL5++; setTimeout(() => { 
+                    fb.style.borderColor = "#ff7eb3"; fb.style.color = "#e84393"; 
+                    fb.innerText = "Solve the Guardian's Riddle to unlock the final treasure!";
+                    loadRiddle(); 
+                }, 1500);
+            } else {
+                updateScore(-50); fb.classList.add('wrong-click'); fb.innerText = "❌ The Owl shakes its head. Wrong! (-50)"; playSFX('wrong');
+                setTimeout(()=>{
+                    fb.classList.remove('wrong-click');
+                    fb.style.borderColor = "#ff7eb3"; fb.style.color = "#e84393";
+                    fb.innerText = "Solve the Guardian's Riddle to unlock the final treasure!";
+                }, 1500);
+            }
+        }
+
+        function gameTamat() {
+            try { sfxCorrect.pause(); sfxCorrect.currentTime = 0; sfxWrong.pause(); sfxWrong.currentTime = 0; } catch(e) {}
+            hideAll(); bgMusic.pause(); 
+            const endingScreen = document.getElementById('endingScreen');
+            document.getElementById('stageWrapper').classList.add('welcome-mode');
+            endingScreen.classList.add('active');
+            
+            if (playerScore >= 6000) {
+                playSFX('win'); 
+                endingScreen.innerHTML = `
+                    <div class="glass-card">
+                        <div style="font-size: 80px;">🏆</div>
+                        <h1 class="game-title-gradient" style="font-size: 50px;">Legendary Hero!</h1>
+                        <p style="color:#d500f9; font-size: 25px;">Congratulations, ${playerName}!</p>
+                        <p style="font-size: 20px;">Final Score: <span style="color:#00b894; font-size: 35px; font-weight:900;">${playerScore}</span></p>
+                        <button class="btn" style="margin-top: 20px;" onclick="location.reload()">Play Again 🔄</button>
+                    </div>
+                `;
+            } else if (playerScore >= 3000) {
+                playSFX('mid'); 
+                endingScreen.innerHTML = `
+                    <div class="glass-card">
+                        <div style="font-size: 80px;">🌟</div>
+                        <h1 class="game-title-gradient" style="font-size: 45px; color:#00e5ff;">Apprentice Mage!</h1>
+                        <p style="color:#d500f9; font-size: 22px;">Great effort, ${playerName}! But there are more secrets to learn.</p>
+                        <p style="font-size: 20px;">Final Score: <span style="color:#00b894; font-size: 35px; font-weight:900;">${playerScore}</span> (Goal: 6000)</p>
+                        <button class="btn" style="margin-top: 20px;" onclick="location.reload()">Try Again 🔄</button>
+                    </div>
+                `;
+            } else {
+                playSFX('frog'); 
+                endingScreen.innerHTML = `
+                    <div class="glass-card">
+                        <div style="font-size: 80px;">🐸</div>
+                        <h1 class="game-title-gradient" style="font-size: 40px; color:#c0392b;">Oh No! Spell Backfired!</h1>
+                        <p style="color:#c0392b; font-size: 20px;">You have been turned into a frog, ${playerName}!</p>
+                        <p style="font-size: 18px;">Final Score: <span style="color:#c0392b; font-size: 30px; font-weight:900;">${playerScore}</span> (Need 6000 to win)</p>
+                        <p style="font-size: 18px; font-style: italic;">Time for your Tongue Twister punishment! 😈</p>
+                        <button class="btn" style="margin-top: 15px; background:linear-gradient(135deg, #e74c3c, #c0392b); color:white;" onclick="location.reload()">Try Again 🔄</button>
+                    </div>
+                `;
+            }
+        }
+
+        
+        // --- PASTE KODE BARUNYA DI SINI, DI BAWAH SEMUA FUNGSI ---
+        // Trik biar lagu otomatis nyala pas pemain ngeklik apa aja di layar pertama kali
+        document.body.addEventListener('click', function startAudioOnFirstClick() {
+            if (!isPlaying) {
+                bgMusic.play().then(() => {
+                    isPlaying = true;
+                    const mBtn = document.getElementById('musicBtn');
+                    mBtn.innerText = "🎵";
+                    mBtn.style.background = "linear-gradient(135deg, #00e5ff, #00b0ff)";
+                    mBtn.classList.add('music-playing');
+                }).catch(e => {
+                    console.log("Autoplay ditahan browser");
+                });
+                // Hapus fungsi ini biar gak jalan terus-terusan tiap layar diklik
+                document.body.removeEventListener('click', startAudioOnFirstClick);
+            }
+        });
+
+        // Trik pura-pura rame (angka ngacak otomatis dari 12 sampai 85)
+        document.getElementById('liveUserCount').innerText = Math.floor(Math.random() * 74) + 12;
+
+    </script>
+</body>
+</html>
